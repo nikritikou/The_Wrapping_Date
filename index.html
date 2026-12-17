@@ -1,0 +1,2009 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#502630">
+<title>The Wrapping Date</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: "Century Gothic", "AppleGothic", Futura, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 18px;
+    background: radial-gradient(ellipse at top, #79424a, #48202b);
+    color: #ffefdb;
+}
+
+#app {
+    max-width: 950px;
+    margin: auto;
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(25px, 5vw, 38px);
+    margin: 12px 0;
+    color: white;
+}
+
+h2 {
+    font-size: 23px;
+    color: white;
+}
+
+p {
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.eyebrow {
+    letter-spacing: 3px;
+    color: #e4c48a;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.gold {
+    color: #e4c48a;
+}
+
+.room {
+    overflow: hidden;
+    border-radius: 15px;
+    margin: 18px 0;
+    box-shadow: 0 12px 30px #25101570;
+    background: #d3b392;
+}
+
+.room svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+button, .download {
+    border: none;
+    background: #edd3a1;
+    color: #502630;
+    padding: 13px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    min-height: 44px;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.secondary {
+    color: #e4c48a;
+    background: transparent;
+    border: 1px solid #c49a76;
+    font-size: 12px;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.swatch {
+    display: block;
+    padding: 3px;
+    margin: 0;
+    min-width: 0;
+    border: 1px solid #b78a8c;
+    background: transparent;
+    overflow: hidden;
+}
+
+.swatch svg {
+    display: block;
+    width: 100%;
+    height: 45px;
+    border-radius: 4px;
+}
+
+.swatch.selected {
+    border: 2px solid #ffe4ab;
+    box-shadow: 0 0 0 1px #fff3d4;
+}
+
+.progress {
+    height: 5px;
+    background: #ffffff25;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress span {
+    display: block;
+    background: #e4c48a;
+    height: 100%;
+    transition: width .3s;
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #e4c48a;
+    margin-top: 15px;
+}
+
+input {
+    font-size: 16px;
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #d5b47c;
+    background: #fff3df;
+    color: #502630;
+    width: min(100%, 300px);
+}
+
+.certificate-message {
+    color: white;
+    padding: 18px;
+    border: 1px solid #d5b47c;
+    border-radius: 10px;
+    margin: 20px auto;
+    max-width: 600px;
+}
+
+.certificate-message * {
+    color: white !important;
+}
+
+#certificateArea {
+    margin: 20px auto;
+}
+
+#certificateArea svg,
+#certificateArea img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+#notice {
+    color: #e4c48a;
+    font-size: 12px;
+    min-height: 20px;
+    margin-top: 10px;
+}
+
+.zoom {
+    animation: zoomIn .5s ease-out;
+}
+
+@keyframes zoomIn {
+    from {
+        transform: scale(.94);
+        opacity: .65;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.reward {
+    animation: reveal .8s 1.4s both;
+}
+
+@keyframes reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 600px) {
+    body { padding: 12px; }
+    .choices { gap: 5px; }
+    .swatch svg { height: 35px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script>
+
+/* =========================================
+   EMBEDDED GIFT PHOTOGRAPHS
+   No additional image files are required.
+========================================= */
+
+const photos = {
+
+power: "data:image/webp;base64,UklGRqABAABXRUJQVlA4IJQBAABwCwCdASo2AFgAPwV4tFMrpyUoJBqtUXAgiWkBBgH6AAE6/BE39wr7V69VRM9tMe81ypXcJCvDR3h5Dv1qdplawC7nFjTEIqvoqP3wAmmhPmAf/gOJ8CQmhVcZ7coUIBNLjNQQAPl7VZS5kXTjnhEcklAua+vs8anbN4ECk6bnKsDYtKnDMVAxKcIteEFDT0kJL+rBKBwUBcjSxp+q3pXeWQ2+btfh+untWuZH7SwpKxvefq1c6whnpLfMYsdJQQ6QPrqcqK6SOfFpB3PuBvk7Pa76zQ1x35WthVSyN8HzC9PEKID/nMz0lOv5UKAXx4GKF57Rw3SYeOGm67LdB2hlPC/tf+h9pzMfYYiSPjanTCZkAjp4GkMzSx3a6vg57Wv9QzaepQdGzCTOgcEc8txktlPv1oClkK1FUoermI3EsJxWVtbkDTdipLERSIJ+e/mJx19m+63bPRgj5cHDTaivlCQLdszDkdpp5Fw+FRr6yFQ5cNp44drvN42Zx8KSeoy33YtzTflH29Lqv+ShjKGRgggAAA==",
+
+book: "data:image/webp;base64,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",
+
+ship: "data:image/webp;base64,UklGRroDAABXRUJQVlA4IK4DAABwFACdASpYAFIAPwV4sVErqCUnKrgMAXAgiWwAw+BpEamzi8o4CoAFvmJPp2fa5J1QVIDBxqSfuX+k5ynz1Diu0jTnfJi9W0MpePwg6GA2nLKLUQvwJRTNzMwFnAowlE2r70uWmbC7raiOhm1zGfE7mW+4Af01mlLAby/oGQ9Byxnk5Fj3kdO/Mz0838/xQZ/qLwFgFroGhgAFEHeUhGCD8Te2nsERyQgdr6yAAP7sgVc/xQsIodPf7o6tbIduVtuF8bOh9e3vIJbMZEuhryyMkh0YJ0ae1o24qN1vDHbgFxHAV6JxeayorgAPYqMWuB7w+lsh6wwyKEBIjPyCMie+vRy7mdquiwiB1/Oq3sXCI+W9FJREsYe1rJEfslvxrzsJcPWlvG8WnxYF+nvkaqzAK6Coy66HPeTH+/1sNJBDva58t+1RnDrCHNzAFZHJts93iKJ0jnSG6Dmz48Cmdd5Za/ZvFEoTmwZhIvZz24239FroVQOpGk4uG7wVmzRDr6aAIm9wIwKEiRBZCcJBca5taozFuMkxMPNpU6ye5E12HH4JQ+DSTS5Km/phyxHqByNOF/rT8iTXoMIs8xpOlk5qUpxcwn4KjAWkiAg1fxmzJ6sj8Y2AUsIZQA+VpRVN3R/ygtbi4LySWrTJHrA4Quf/UbUboOjYv3OXRf8YJ/DPDsLVxwtG4LscS8uGDWx9vmYgLwE7736S7iTbRaVEgZXi96eU9gNZMo9eJt5WTeBXdHnJy254uyaM24Kdzft75EBMH/KxfNFd1LClGJAhM1n8jRxls3F1B1nEQ1VUAZZ9OzkmjMBLUK9OtxZIms282glhrPTFLyWowlTbqyPxo+X9KP6xjcCHDbGherHsjSHofF+d4T3hnhA2oK7jqT2XnV/+fVpPP7Fn8UIdA4GJJeUvNGGaDeH5jPgLdZUO1BXYuZTse5byab5pqYGxelAJTW4Qg0Q4pS3ej+V0wQkr1J1nLB0km5Tqe3shUJYRqUHJe2+lDL5RXaEqlSXbmQOuG5/FBJ2sb+sgIaVJJEXIBt5FJwrfphK8QarWT75fQSCgwlYCErP0OQ22NzIUDpNDeeA6Vj0b2G0kfQHW6baWtl8ALdMIRw10jjvR7cwyXQ5EbDT5UDAe79OAkS01rYdEt6nQJwDyb8qDoy5gYCnAy/WTfpnyE14h64Iiv1IWASBNQscYf4g1c/JlhQd8ZEXjmH4Ek90EuflBVW0E5P7mdz7qGNJgLdxntTfYH9WAAAA="
+
+};
+
+/* =========================================
+   WRAPPING PAPERS & RIBBONS
+========================================= */
+
+const papers = [
+    ["#863344", "solid", "#e5c28c", "Burgundy"],
+    ["#315a49", "solid", "#e2c481", "Forest"],
+    ["#f0e2c9", "solid", "#ac8965", "Ivory"],
+    ["#344c68", "solid", "#e0c49b", "Blue"],
+    ["#b89468", "solid", "#ffffff", "Kraft"],
+    ["#9b3746", "stars", "#e5bd78", "Stars"],
+    ["#355b4c", "trees", "#e1c98c", "Trees"],
+    ["#d9b78c", "snow", "#fff4dc", "Snowflakes"],
+    ["#f5e6d2", "stripes", "#ab414e", "Stripes"],
+    ["#33475d", "snow", "#ece4d7", "Winter"],
+    ["#86414b", "plaid", "#e0b98b", "Plaid"],
+    ["#c3a078", "dots", "#fff0d4", "Dots"],
+    ["#e1b5b8", "flowers", "#fbebd9", "Floral"],
+    ["#eaddc4", "geo", "#9b8468", "Geometric"],
+    ["#365e5f", "ornaments", "#e2c99a", "Ornaments"]
+];
+
+const ribbons = [
+    ["#c39548", "satin", "Gold"],
+    ["#8d3046", "velvet", "Burgundy"],
+    ["#416a50", "satin", "Forest"],
+    ["#e6d6b7", "satin", "Ivory"],
+    ["#aebac4", "metal", "Silver"],
+    ["#b73546", "stripe", "Candy cane"],
+    ["#ca919d", "satin", "Rose"],
+    ["#354764", "velvet", "Navy"],
+    ["#b18b5d", "twine", "Natural twine"],
+    ["#b4714e", "metal", "Copper"]
+];
+
+/* =========================================
+   GAME STATE
+========================================= */
+
+const gifts = [
+    {
+        name: "Godchild",
+        w: 186, h: 115,
+        photo: photos.ship,
+        pos: [249, 293]
+    },
+    {
+        name: "Korn’s Boss",
+        w: 62, h: 89,
+        photo: photos.power,
+        pos: [465, 318]
+    },
+    {
+        name: "Niki’s Boss",
+        w: 116, h: 137,
+        photo: photos.book,
+        pos: [555, 282]
+    }
+];
+
+const tasks = [
+    "Choose wrapping paper",
+    "Cut the wrapping paper",
+    "Fold the paper",
+    "Secure with tape",
+    "Choose a ribbon",
+    "Wrap the ribbon",
+    "Tie the bow",
+    "Write the gift tag"
+];
+
+const hints = [
+    "Διάλεξε το χαρτί περιτυλίγματος.",
+    "Σύρε το ψαλίδι πάνω στη διακεκομμένη γραμμή.",
+    "Δίπλωσε τις τέσσερις πλευρές προς το κέντρο.",
+    "Τοποθέτησε την ταινία πάνω στην ένωση.",
+    "Διάλεξε την κορδέλα σου.",
+    "Σύρε την κορδέλα πάνω στο δώρο.",
+    "Τράβηξε τις δύο άκρες της κορδέλας προς το κέντρο.",
+    "Γράψε το όνομα του παραλήπτη."
+];
+
+const app = document.getElementById("app");
+
+let gift = 0;
+let step = -1;
+let paper = 0;
+let ribbon = 0;
+let completed = [];
+let folds = [false, false, false, false];
+let bows = [false, false];
+let cut = 0;
+let drag = null;
+
+function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function rect(x,y,w,h,fill,extra="") {
+    return `<rect x="${x}" y="${y}" width="${w}"
+        height="${h}" fill="${fill}" ${extra}/>`;
+}
+
+/* =========================================
+   MATERIAL PATTERNS
+========================================= */
+
+function paperPattern(p,id) {
+
+    const [color,kind,accent] = p;
+    let design = "";
+
+    if (kind === "stars")
+        design = `<path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"
+        fill="${accent}"/>`;
+
+    if (kind === "trees")
+        design = `<path d="M12 1L4 13H8L2 22H22L16 13H20Z"
+        fill="${accent}"/><path d="M12 22V26"
+        stroke="${accent}" stroke-width="2"/>`;
+
+    if (kind === "snow")
+        design = `<path d="M12 2V22M2 12H22M5 5L19 19M5 19L19 5
+        M8 5L12 9L16 5M19 8L15 12L19 16"
+        stroke="${accent}" stroke-width="1.5" fill="none"/>`;
+
+    if (kind === "stripes")
+        design = `<path d="M-16 0L0 -16M-8 8L8 -8M0 16L16 0
+        M8 24L24 8M16 32L32 16M24 40L40 24"
+        stroke="${accent}" stroke-width="5"/>`;
+
+    if (kind === "plaid")
+        design = `<path d="M0 6H32M0 22H32M6 0V32M22 0V32"
+        stroke="${accent}" stroke-width="4" opacity=".65"/>`;
+
+    if (kind === "dots")
+        design = `<circle cx="8" cy="8" r="2.5" fill="${accent}"/>
+        <circle cx="24" cy="24" r="2.5" fill="${accent}"/>`;
+
+    if (kind === "flowers")
+        design = `<g fill="${accent}">
+        <circle cx="11" cy="8" r="3.5"/>
+        <circle cx="15" cy="12" r="3.5"/>
+        <circle cx="11" cy="16" r="3.5"/>
+        <circle cx="7" cy="12" r="3.5"/></g>`;
+
+    if (kind === "geo")
+        design = `<path d="M16 2L30 16L16 30L2 16Z
+        M16 6V26M6 16H26" fill="none"
+        stroke="${accent}" stroke-width="1"/>`;
+
+    if (kind === "ornaments")
+        design = `<path d="M10 1V9" stroke="${accent}"/>
+        <circle cx="10" cy="15" r="6" fill="none"
+        stroke="${accent}" stroke-width="1.5"/>
+        <circle cx="26" cy="27" r="4" fill="${accent}"/>`;
+
+    return `<pattern id="${id}" width="32" height="32"
+        patternUnits="userSpaceOnUse">
+        ${rect(0,0,32,32,color)}
+        ${design}
+        <path d="M2 5L5 6M15 27L18 28M24 10L27 11
+        M6 21L9 22M20 3L22 4"
+        stroke="#ffffff" stroke-width=".6" opacity=".22"/>
+        </pattern>`;
+}
+
+function ribbonPattern(r,id) {
+
+    let [color,kind] = r;
+    let detail = "";
+
+    if (kind === "stripe")
+        detail = `<path d="M-8 8L8 -8M0 16L16 0M8 24L24 8"
+        stroke="#fff1d7" stroke-width="5"/>`;
+
+    if (kind === "twine")
+        detail = `<path d="M0 3L16 11M-8 3L8 11M8 3L24 11"
+        stroke="#ead2aa" stroke-width="2.4"/>`;
+
+    if (kind === "metal")
+        detail = `<path d="M0 2H16M0 9H16"
+        stroke="#ffffff" opacity=".3"/>`;
+
+    return `<pattern id="${id}" width="16" height="16"
+        patternUnits="userSpaceOnUse">
+        ${rect(0,0,16,16,color)}
+        ${detail}
+        </pattern>`;
+}
+
+const pf = (i=paper) => `url(#p${i})`;
+const rf = (i=ribbon) => `url(#r${i})`;
+
+function defs() {
+    return `<defs>
+    ${papers.map((p,i)=>paperPattern(p,"p"+i)).join("")}
+    ${ribbons.map((r,i)=>ribbonPattern(r,"r"+i)).join("")}
+
+    <linearGradient id="wood" x2="0" y2="1">
+        <stop stop-color="#b3865e"/>
+        <stop offset="1" stop-color="#805033"/>
+    </linearGradient>
+
+    <linearGradient id="leather" x2="0" y2="1">
+        <stop stop-color="#a57758"/>
+        <stop offset="1" stop-color="#66422e"/>
+    </linearGradient>
+
+    <linearGradient id="cushion" x2="0" y2="1">
+        <stop stop-color="#b18a69"/>
+        <stop offset="1" stop-color="#79503a"/>
+    </linearGradient>
+
+    <linearGradient id="paperShade" x2=".8" y2="1">
+        <stop stop-color="#fff" stop-opacity=".18"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#170c08" stop-opacity=".2"/>
+    </linearGradient>
+
+    <linearGradient id="satin" x2="0" y2="1">
+        <stop stop-color="#fff" stop-opacity=".25"/>
+        <stop offset=".23" stop-color="#fff" stop-opacity=".6"/>
+        <stop offset=".4" stop-color="#fff" stop-opacity=".05"/>
+        <stop offset=".8" stop-color="#000" stop-opacity=".25"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-35%" y="-35%" width="180%" height="190%">
+        <feDropShadow dx="3" dy="6" stdDeviation="3"
+        flood-color="#392219" flood-opacity=".35"/>
+    </filter>
+
+    <pattern id="rug" width="30" height="30"
+        patternUnits="userSpaceOnUse">
+        <rect width="30" height="30" fill="#c7ae93"/>
+        <path d="M15 0L30 15L15 30L0 15Z"
+        stroke="#f1dbc0" stroke-width="1" fill="none"/>
+    </pattern>
+
+    <pattern id="floor" width="130" height="44"
+        patternUnits="userSpaceOnUse">
+        <rect width="130" height="44" fill="#a78060"/>
+        <path d="M0 43H130M65 0V44"
+        stroke="#78583e" opacity=".55"/>
+    </pattern>
+    </defs>`;
+}
+
+/* =========================================
+   KORN & NIKI CHARACTERS
+========================================= */
+
+function korn(x,y,s) {
+
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+        <path d="M-10 -4L-23 9L-21 56H21L23 9L10 -4"
+        fill="#555e57" stroke="#49352f" stroke-width="2.3"/>
+
+        <path d="M-22 11L-39 40M22 11L39 40
+        M-12 56L-15 93H-25M12 56L15 93H25"
+        stroke="#49352f" stroke-width="5"
+        stroke-linecap="round" fill="none"/>
+
+        <circle cy="-32" r="29" fill="#f8dfc7"
+        stroke="#49352f" stroke-width="2.3"/>
+
+        <circle cx="-9" cy="-33" r="2.4" fill="#49352f"/>
+        <circle cx="9" cy="-33" r="2.4" fill="#49352f"/>
+
+        <path d="M-7 -21Q0 -13 7 -21"
+        stroke="#49352f" fill="none" stroke-width="2"
+        stroke-linecap="round"/>
+
+        <text y="25" text-anchor="middle" fill="#fff"
+        font-size="10">Korn</text>
+    </g>`;
+}
+
+function niki(x,y,s) {
+
+    return `<g transform="translate(${x} ${y}) scale(${s}) translate(-265 -100)">
+
+        <path d="M238 65C228 24 302 24 292 65
+        L293 119Q265 126 237 119Z"
+        fill="#e9c878" stroke="#d3af66" stroke-width="1.2"/>
+
+        <path d="M241 70L241 112M288 70L289 112"
+        stroke="#f8dfa7" stroke-width="2.5"
+        stroke-linecap="round"/>
+
+        <rect x="258" y="86" width="14" height="22" rx="4"
+        fill="#f8dfc7" stroke="#49352f" stroke-width="1.5"/>
+
+        <path d="M257 103Q265 113 273 103L285 112
+        L285 148H245V112Z"
+        fill="#92394d" stroke="#49352f" stroke-width="2"/>
+
+        <path d="M245 114L230 138M285 114L300 138
+        M255 148L252 175H244M275 148L278 175H286"
+        stroke="#49352f" stroke-width="4"
+        stroke-linecap="round" fill="none"/>
+
+        <ellipse cx="242" cy="73" rx="4" ry="6" fill="#f8dfc7"/>
+        <ellipse cx="288" cy="73" rx="4" ry="6" fill="#f8dfc7"/>
+
+        <ellipse cx="265" cy="69" rx="23" ry="26"
+        fill="#f8dfc7" stroke="#49352f" stroke-width="1.4"/>
+
+        <path d="M241 65Q232 33 263 34Q297 31 289 65
+        Q275 59 258 44Q251 57 241 65Z" fill="#e9c878"/>
+
+        <circle cx="257" cy="70" r="2" fill="#53734a"/>
+        <circle cx="273" cy="70" r="2" fill="#53734a"/>
+
+        <path d="M259 80Q265 86 271 80" fill="none"
+        stroke="#49352f" stroke-width="1.8"
+        stroke-linecap="round"/>
+
+    </g>`;
+}
+
+/* =========================================
+   CHRISTMAS LIVING ROOM
+========================================= */
+
+function sofa(x,y,w,h) {
+
+    return `<g transform="translate(${x} ${y})">
+
+        <rect x="12" y="${h-7}" width="9" height="17"
+        fill="#523b2b"/>
+
+        <rect x="${w-21}" y="${h-7}" width="9" height="17"
+        fill="#523b2b"/>
+
+        <rect width="${w}" height="${h}" rx="22"
+        fill="url(#leather)" stroke="#66472f" stroke-width="2"/>
+
+        ${[0,1,2].map(i=>`
+            <rect x="${20+i*(w-40)/3}" y="10"
+            width="${(w-40)/3-2}" height="${h*.44}" rx="9"
+            fill="url(#cushion)" stroke="#765038"/>
+
+            <rect x="${20+i*(w-40)/3}" y="${h*.49}"
+            width="${(w-40)/3-2}" height="${h*.38}" rx="8"
+            fill="url(#cushion)" stroke="#765038"/>
+        `).join("")}
+
+        <rect y="${h*.36}" width="22" height="${h*.6}"
+        rx="10" fill="url(#leather)"/>
+        <rect x="${w-22}" y="${h*.36}"
+        width="22" height="${h*.6}" rx="10" fill="url(#leather)"/>
+    </g>`;
+}
+
+function room() {
+
+    let s = `
+    <rect width="900" height="590" fill="#e2c9ac"/>
+    <rect y="213" width="900" height="377" fill="url(#floor)"/>
+    <rect y="205" width="900" height="9" fill="#9e7654"/>
+
+    <!-- Fireplace -->
+    <g transform="translate(49 35)">
+        <rect width="157" height="170" rx="2"
+        fill="#dfc5a5" stroke="#a18261"/>
+
+        <rect x="-9" width="175" height="13" rx="3" fill="#835b41"/>
+
+        <rect x="16" y="38" width="125" height="116"
+        rx="3" fill="#b69070"/>
+
+        <path d="M29 151V91Q29 54 78 54Q127 54 127 91V151Z"
+        fill="#322821"/>
+
+        <path d="M42 146L104 132M45 134L112 145"
+        stroke="#4c2b1f" stroke-width="11"
+        stroke-linecap="round"/>
+
+        <path d="M78 141C31 132 66 105 60 88
+        C76 97 71 116 83 119C102 109 88 88 97 77
+        C114 110 129 135 78 141Z" fill="#d97836"/>
+
+        <path d="M79 140C53 134 76 117 74 105
+        C89 117 90 108 95 101C107 132 95 139 79 140Z"
+        fill="#ffce73"/>
+
+        <rect x="-8" y="156" width="174" height="16"
+        rx="3" fill="#b79775"/>
+
+        <path d="M15 14Q80 49 143 14"
+        stroke="#486044" stroke-width="6" fill="none"/>
+
+        <circle cx="34" cy="23" r="3" fill="#e1ae61"/>
+        <circle cx="64" cy="30" r="3" fill="#e1ae61"/>
+        <circle cx="96" cy="30" r="3" fill="#e1ae61"/>
+        <circle cx="125" cy="22" r="3" fill="#e1ae61"/>
+    </g>
+
+    <!-- Carpet -->
+    <path d="M144 290L749 290L843 548H60Z"
+    fill="#dcc5a9" stroke="#9c7e62" stroke-width="2"/>
+
+    <path d="M157 303L738 303L817 531H85Z"
+    fill="url(#rug)" stroke="#f0d7b8" stroke-width="5"/>
+
+    <path d="M99 544H803" stroke="#f5e5ce"
+    stroke-width="7" stroke-dasharray="2 7"/>
+
+    ${sofa(274,107,375,116)}
+
+    <path d="M305 123L357 129L352 164L301 160Z"
+    fill="#8f3948"/>
+
+    <path d="M567 130L619 121L625 159L575 166Z"
+    fill="#dfbd80"/>
+
+    <!-- Left vertical sofa -->
+    <g transform="translate(38 237)">
+        <path d="M0 0L99 0L133 51L128 205L16 205L0 169Z"
+        fill="url(#leather)" stroke="#66472f" stroke-width="2"/>
+
+        <path d="M12 17L45 18L47 182L17 186Z"
+        fill="url(#cushion)" stroke="#765038"/>
+
+        <path d="M51 24L103 26L118 51L115 106L52 104Z
+        M52 110L115 112L114 177L51 181Z"
+        fill="url(#cushion)" stroke="#765038"/>
+
+        <path d="M15 2L96 1L117 25L50 34L14 29Z
+        M16 181L117 171L130 192L126 207L20 207Z"
+        fill="url(#leather)" stroke="#765038"/>
+    </g>
+
+    <!-- Christmas tree -->
+    <g transform="translate(777 12)">
+        <rect x="-9" y="173" width="18" height="41"
+        rx="3" fill="#795134"/>
+
+        <path d="M0 20L-37 75H-22L-52 120H-33
+        L-67 171H-48L-78 207H78L48 171H67
+        L33 120H52L22 75H37Z"
+        fill="#315744" stroke="#244736" stroke-width="2"/>
+
+        <path d="M-44 111Q7 131 41 106
+        M-61 151Q0 173 60 151
+        M-69 190Q3 210 66 188"
+        fill="none" stroke="#d7a75d" stroke-width="2"/>
+
+        <path d="M0 1L5 13L18 14L8 23L11 37L0 30
+        L-11 37L-8 23L-18 14L-5 13Z" fill="#ecc474"/>
+
+        <g fill="#bc4b52">
+            <circle cx="-18" cy="73" r="6"/>
+            <circle cx="22" cy="119" r="6"/>
+            <circle cx="-39" cy="156" r="7"/>
+            <circle cx="40" cy="174" r="7"/>
+        </g>
+
+        <g fill="#ebcf83">
+            <circle cx="8" cy="57" r="5"/>
+            <circle cx="-17" cy="127" r="5"/>
+            <circle cx="10" cy="166" r="5"/>
+            <circle cx="-53" cy="194" r="5"/>
+        </g>
+    </g>
+
+    <!-- Armchair -->
+    ${sofa(754,242,123,128)}
+    `;
+
+    if (step < 0) {
+        s += korn(350,211,1.09);
+        s += niki(576,210,1.14);
+    }
+
+    if (step === 8) {
+        s += korn(434,210,1.08);
+        s += niki(494,209,1.10);
+        s += `<path d="M466 155C453 140 444 154 466 171
+        C488 154 479 140 466 155" fill="#a74457"/>`;
+    }
+
+    s += `
+    <!-- Coffee table -->
+    <ellipse cx="450" cy="507" rx="295" ry="39"
+    fill="#392719" opacity=".18"/>
+
+    <path d="M204 430L195 524M700 430L711 524"
+    stroke="#63432d" stroke-width="18" stroke-linecap="round"/>
+
+    <path d="M185 263L715 263L760 466Q763 482 746 484
+    H154Q140 481 142 466Z" fill="#583925"/>
+
+    <path d="M185 253Q188 248 201 248H699
+    Q711 248 715 253L755 451Q759 466 744 469
+    H155Q142 466 145 451Z"
+    fill="url(#wood)" stroke="#714b32" stroke-width="2"/>
+
+    <path d="M192 270H709M181 310H718M170 353H730
+    M157 407H743M153 454H748"
+    stroke="#5d3925" opacity=".22" stroke-width="1.4"/>`;
+
+    for(let i=0;i<15;i++) {
+        const y=271+i*12;
+        s+=`<path d="M${185-i*1.7} ${y}
+        Q${300+i*8} ${y+4} ${706+i*2} ${y-1}"
+        stroke="#e0b082" opacity=".12" fill="none"/>`;
+    }
+
+    return s;
+}
+
+/* =========================================
+   GIFTS, PAPER & RIBBON DRAWING
+========================================= */
+
+function product(i,x,y,w,h) {
+
+    return `<g filter="url(#shadow)">
+        ${rect(x,y,w,h,"#e5e0d8",'rx="2"')}
+
+        <image href="${gifts[i].photo}"
+        x="${x}" y="${y}" width="${w}" height="${h}"
+        preserveAspectRatio="none"/>
+
+        <path d="M${x} ${y}H${x+w}V${y+h}"
+        stroke="#fff" opacity=".3" fill="none"/>
+    </g>`;
+}
+
+function paperFace(x,y,w,h,p=paper) {
+
+    return rect(x,y,w,h,pf(p),'rx="2" stroke="#67472f" stroke-opacity=".45"')
+        +rect(x,y,w,h,"url(#paperShade)",'rx="2"');
+}
+
+function ribbonBand(x,y,w,h,r=ribbon) {
+
+    return rect(x,y,w,h,rf(r),'rx="1"')
+        +(ribbons[r][1]==="velvet"||ribbons[r][1]==="twine"
+        ? "" : rect(x,y,w,h,"url(#satin)"));
+}
+
+function bow(x,y,r,size,left=true,right=true) {
+
+    const color=ribbons[r][0];
+
+    return `<g transform="translate(${x} ${y})">
+    ${left?`
+        <path d="M0 0C-${size} -${size*.72}
+        -${size*1.11} ${size*.27} 0 0L-${size*.42} ${size*.48}"
+        stroke="${color}" stroke-width="${size*.19}"
+        stroke-linecap="round" fill="none"/>`:""}
+
+    ${right?`
+        <path d="M0 0C${size} -${size*.72}
+        ${size*1.11} ${size*.27} 0 0L${size*.42} ${size*.48}"
+        stroke="${color}" stroke-width="${size*.19}"
+        stroke-linecap="round" fill="none"/>`:""}
+
+        <ellipse rx="${size*.15}" ry="${size*.14}"
+        fill="${color}" stroke="#fff" stroke-opacity=".2"/>
+    </g>`;
+}
+
+function wrapped(x,y,w,h,p,r=null,hasBow=false,tag="") {
+
+    let cx=x+w/2;
+    let cy=y+h/2;
+    let t=Math.max(5,Math.min(w,h)*.13);
+
+    let s=`<g filter="url(#shadow)">
+        ${paperFace(x,y,w,h,p)}
+        <path d="M${x+4} ${y+5}H${x+w-4}
+        M${x+4} ${y+h-5}L${x+13} ${y+h-11}
+        H${x+w-13}L${x+w-4} ${y+h-5}"
+        stroke="#ffffff" opacity=".25" fill="none"/>`;
+
+    if(r!==null) {
+        s+=ribbonBand(cx-t/2,y,t,h,r);
+        s+=ribbonBand(x,cy-t/2,w,t,r);
+    }
+
+    s+="</g>";
+
+    if(hasBow)
+        s+=bow(cx,cy,r,Math.min(w,h)*.27);
+
+    if(tag)
+        s+=`<g transform="translate(${x+w*.57} ${y+h*.69}) rotate(8)">
+        <rect width="${Math.min(w*.65,65)}" height="17" rx="2"
+        fill="#fff0d4" stroke="#b8996a"/>
+        <circle cx="4" cy="8" r="1.5" fill="#ad8b60"/>
+        <text x="8" y="11" font-size="7" fill="#684633">
+        ${escapeText(tag.slice(0,11))}</text></g>`;
+
+    return s;
+}
+
+function scissors(x,y) {
+
+    return `<g transform="translate(${x} ${y})"
+    filter="url(#shadow)">
+
+    <path d="M-7 -7L23 0L-7 7"
+    fill="none" stroke="#dcd9d1" stroke-width="5"
+    stroke-linecap="round"/>
+
+    <circle cx="-15" cy="-9" r="8" fill="none"
+    stroke="#852e43" stroke-width="5"/>
+
+    <circle cx="-15" cy="9" r="8" fill="none"
+    stroke="#852e43" stroke-width="5"/>
+
+    <circle r="2.6" fill="#686862"/>
+
+    </g>`;
+}
+
+function roll(x,y,i) {
+
+    return `<g transform="translate(${x} ${y}) rotate(-12)"
+    filter="url(#shadow)">
+    ${paperFace(-13,-49,26,99,i)}
+    <ellipse cy="-49" rx="13" ry="6" fill="#e0c8a3"/>
+    <ellipse cy="-49" rx="7" ry="3" fill="#85644a"/>
+    </g>`;
+}
+
+function supplies() {
+
+    return roll(690,353,(paper+3)%15)
+        +roll(720,350,(paper+7)%15)
+        +(step!==1?scissors(660,443):"")
+        +`<g transform="translate(674 287)">
+        <ellipse rx="21" ry="13" fill="#f1dfb7"/>
+        <ellipse rx="11" ry="7" fill="#996c4e"/>
+        </g>`;
+}
+
+/* =========================================
+   GIFT SELECTION
+========================================= */
+
+function giftTable() {
+
+    return gifts.map((g,i)=>{
+
+        const [x,y]=g.pos;
+        const done=completed.find(d=>d.i===i);
+
+        if(done)
+            return wrapped(x,y,g.w,g.h,
+                done.paper,done.ribbon,true,done.tag);
+
+        let s=product(i,x,y,g.w,g.h);
+
+        if(step===-2)
+            s+=rect(x-8,y-8,g.w+16,g.h+16,"transparent",
+            'rx="6" stroke="#fff0c8" stroke-width="2" stroke-dasharray="5 5"');
+
+        return s;
+
+    }).join("");
+}
+
+function geometry() {
+
+    const g=gifts[gift];
+
+    return {
+        w:g.w,
+        h:g.h,
+        cx:465,
+        cy:357,
+        x:465-g.w/2,
+        y:357-g.h/2,
+        mx:Math.max(35,Math.min(62,g.w*.42)),
+        my:Math.max(29,Math.min(42,g.h*.34))
+    };
+}
+
+/* =========================================
+   INTERACTIVE WRAPPING WORKSPACE
+========================================= */
+
+function work() {
+
+    if(step<0 || step===8)
+        return giftTable();
+
+    const {x,y,w,h,cx,cy,mx,my}=geometry();
+
+    const L=x-mx;
+    const R=x+w+mx;
+    const T=y-my;
+    const B=y+h+my;
+
+    let s="";
+
+    // Paper selection and cutting
+    if(step===0 || step===1) {
+
+        s+=paperFace(L,T,R-L,B-T);
+
+        if(step===0)
+            s+=product(gift,x,y,w,h);
+
+        if(step===1) {
+
+            const start=L+8;
+            const end=R-8;
+            const Y=B-13;
+
+            s+=`<path d="M${start} ${Y}H${end}"
+            stroke="#fff5df" stroke-width="2.5"
+            stroke-dasharray="7 5"/>
+
+            <path d="M${start} ${Y}H${start+(end-start)*cut}"
+            stroke="#fff" stroke-width="3"/>`;
+
+            s+=scissors(start+(end-start)*cut,Y);
+        }
+    }
+
+    // Folding
+    else if(step===2) {
+
+        s+=product(gift,x,y,w,h);
+
+        const sides=[
+            [x,T,w,my],
+            [x+w,y,mx,h],
+            [x,y+h,w,my],
+            [L,y,mx,h]
+        ];
+
+        const faces=[
+            `M${x} ${y}H${x+w}L${cx} ${cy}Z`,
+            `M${x+w} ${y}V${y+h}L${cx} ${cy}Z`,
+            `M${x} ${y+h}H${x+w}L${cx} ${cy}Z`,
+            `M${x} ${y}V${y+h}L${cx} ${cy}Z`
+        ];
+
+        sides.forEach((v,i)=>{
+
+            if(folds[i]) {
+
+                s+=`<path d="${faces[i]}" fill="${pf()}"
+                stroke="#ffffff" stroke-opacity=".25"/>`;
+
+            } else {
+
+                const dx=drag?.kind==="fold"&&drag.i===i
+                    ?drag.x-drag.sx:0;
+
+                const dy=drag?.kind==="fold"&&drag.i===i
+                    ?drag.y-drag.sy:0;
+
+                s+=`<g transform="translate(${dx} ${dy})">
+                ${paperFace(...v)}
+                <text x="${v[0]+v[2]/2}"
+                    y="${v[1]+v[3]/2+6}"
+                    fill="#ffffff" font-size="23"
+                    text-anchor="middle">
+                    ${["↓","←","↑","→"][i]}
+                </text></g>`;
+            }
+        });
+    }
+
+    // Tape, ribbon and tag
+    else {
+
+        s+=wrapped(x,y,w,h,paper,
+            step===4||step>=6?ribbon:null);
+
+        if(step===3) {
+
+            const tx=drag?.kind==="tape"?drag.x:338;
+            const ty=drag?.kind==="tape"?drag.y:447;
+
+            s+=`<path d="M${cx} ${y}V${y+h}"
+            stroke="#fff3db" stroke-width="2"
+            stroke-dasharray="4 4"/>`;
+
+            s+=rect(tx-21,ty-10,42,20,"#f9e8bc",
+            'rx="3" stroke="#af986c" opacity=".9"');
+
+            s+=rect(cx-21,cy-10,42,20,"none",
+            'rx="3" stroke="#fff" stroke-dasharray="5 3"');
+        }
+
+        if(step===5) {
+
+            const rx=drag?.kind==="ribbon"?drag.x:465;
+            const ry=drag?.kind==="ribbon"?drag.y:450;
+
+            s+=ribbonBand(rx-105,ry-8,210,16);
+
+            s+=rect(cx-9,y,18,h,"none",
+            'stroke="#fff" stroke-dasharray="5 3"');
+        }
+
+        if(step===6) {
+
+            [0,1].forEach(i=>{
+
+                if(!bows[i]) {
+
+                    const bx=drag?.kind==="bow"&&drag.i===i
+                        ?drag.x:cx+(i===0?-135:135);
+
+                    const by=drag?.kind==="bow"&&drag.i===i
+                        ?drag.y:cy-25;
+
+                    s+=`<path d="M${cx} ${cy}
+                    Q${cx+(i===0?-65:65)} ${cy-70} ${bx} ${by}"
+                    stroke="${ribbons[ribbon][0]}"
+                    stroke-width="11" fill="none"
+                    stroke-linecap="round"/>
+
+                    <circle cx="${bx}" cy="${by}" r="13"
+                    fill="${rf()}" stroke="#fff0cb" stroke-width="1.5"/>`;
+                }
+            });
+
+            s+=bow(cx,cy,ribbon,
+                Math.min(w,h)*.29,bows[0],bows[1]);
+        }
+
+        if(step===7) {
+
+            s+=bow(cx,cy,ribbon,Math.min(w,h)*.29);
+
+            s+=`<g transform="translate(${x+w*.64} ${y+h*.75}) rotate(8)">
+            <rect width="85" height="29" rx="3"
+            fill="#fff0d4" stroke="#b8996a"/>
+
+            <circle cx="7" cy="13" r="2" fill="#ab895c"/>
+
+            <text id="tagPreview" x="13" y="18"
+            fill="#62462d" font-size="10">To: ...</text>
+            </g>`;
+        }
+    }
+
+    return s;
+}
+
+/* =========================================
+   SCENE AND CAMERA
+========================================= */
+
+function view() {
+
+    return step>=0&&step<8
+        ?[252,238,440,244]
+        :[0,0,900,590];
+}
+
+function scene() {
+    return defs()+room()+supplies()+work();
+}
+
+function board() {
+
+    return `<div class="room ${step===0?"zoom":""}">
+        <svg id="board" viewBox="${view().join(" ")}"
+        xmlns="http://www.w3.org/2000/svg">
+        ${scene()}
+        </svg>
+    </div>`;
+}
+
+/* =========================================
+   START SCREEN
+========================================= */
+
+function intro() {
+
+    step=-1;
+
+    app.innerHTML=`
+        <div class="eyebrow">CHRISTMAS EDITION</div>
+
+        <h1>Korn’s Gift Wrapping Test</h1>
+
+        ${board()}
+
+        <h2>Wrapping Date</h2>
+
+        <p class="gold">Korn &amp; Niki</p>
+
+        <button id="start">Start the test →</button>
+    `;
+
+    document.getElementById("start").onclick=chooseGift;
+}
+
+/* =========================================
+   SELECT ANY GIFT
+========================================= */
+
+function chooseGift() {
+
+    step=-2;
+    drag=null;
+
+    app.innerHTML=`
+
+        <div class="meta">
+            <span>Wrapping Date</span>
+            <span>${completed.length}/3 wrapped</span>
+        </div>
+
+        <div class="progress">
+            <span style="width:${completed.length/3*100}%"></span>
+        </div>
+
+        <h2>Choose a gift</h2>
+
+        <p>Επίλεξε το δώρο που θέλεις να τυλίξεις.</p>
+
+        ${board()}
+
+        ${gifts.map((g,i)=>`
+            <button data-gift="${i}"
+            ${completed.some(d=>d.i===i)?"disabled":""}>
+                ${g.name}${completed.some(d=>d.i===i)?" ✓":""}
+            </button>
+        `).join("")}
+    `;
+
+    document.querySelectorAll("[data-gift]").forEach(b=>{
+        b.onclick=()=>beginGift(Number(b.dataset.gift));
+    });
+
+    document.getElementById("board").onpointerup=e=>{
+
+        const pos=pointerPosition(e);
+
+        const i=gifts.findIndex((g,i)=>{
+
+            const [x,y]=g.pos;
+
+            return pos.x>=x-10&&pos.x<=x+g.w+10
+                &&pos.y>=y-10&&pos.y<=y+g.h+10
+                &&!completed.some(d=>d.i===i);
+        });
+
+        if(i>=0)beginGift(i);
+    };
+}
+
+function beginGift(i) {
+
+    if(completed.some(d=>d.i===i)) return;
+
+    gift=i;
+    step=0;
+    paper=i;
+    ribbon=0;
+    folds=[false,false,false,false];
+    bows=[false,false];
+    cut=0;
+    drag=null;
+
+    render();
+}
+
+function advance() {
+
+    drag=null;
+    step++;
+
+    if(step===8) {
+
+        if(completed.length===3)
+            finish();
+        else
+            chooseGift();
+
+        return;
+    }
+
+    render();
+}
+
+/* =========================================
+   PAPER & RIBBON SWATCHES
+========================================= */
+
+function swatches(isPaper) {
+
+    const items=isPaper?papers:ribbons;
+    const selected=isPaper?paper:ribbon;
+
+    return `<div class="choices">
+
+        ${items.map((item,i)=>{
+
+            const id="sample"+i;
+
+            return `<button class="swatch ${i===selected?"selected":""}"
+                data-choice="${i}"
+                aria-label="${item[isPaper?3:2]}">
+
+                <svg viewBox="0 0 96 48"
+                preserveAspectRatio="none">
+
+                    <defs>
+                        ${isPaper
+                            ?paperPattern(item,id)
+                            :ribbonPattern(item,id)}
+                    </defs>
+
+                    ${rect(0,0,96,48,`url(#${id})`)}
+
+                </svg>
+            </button>`;
+        }).join("")}
+
+    </div>`;
+}
+
+/* =========================================
+   MAIN GAME SCREEN
+========================================= */
+
+function render() {
+
+    const progress=(completed.length*8+step)/24*100;
+
+    app.innerHTML=`
+
+        <div class="meta">
+            <span>
+                Gift ${completed.length+1}/3 · ${gifts[gift].name}
+            </span>
+            <span>Step ${step+1}/8</span>
+        </div>
+
+        <div class="progress">
+            <span style="width:${progress}%"></span>
+        </div>
+
+        <h2>${tasks[step]}</h2>
+
+        <p>${hints[step]}</p>
+
+        ${board()}
+
+        <div id="actions"></div>
+        <div id="notice"></div>
+    `;
+
+    const actions=document.getElementById("actions");
+
+    if(step===0||step===4) {
+
+        actions.innerHTML=swatches(step===0)+`
+            <button id="confirm">
+                Confirm ${step===0?"paper":"ribbon"} →
+            </button>`;
+
+        document.querySelectorAll("[data-choice]").forEach(b=>{
+
+            b.onclick=()=>{
+
+                if(step===0)
+                    paper=Number(b.dataset.choice);
+                else
+                    ribbon=Number(b.dataset.choice);
+
+                document.querySelectorAll("[data-choice]")
+                    .forEach(el=>el.classList.toggle("selected",el===b));
+
+                refreshBoard();
+            };
+        });
+
+        document.getElementById("confirm").onclick=advance;
+
+        return;
+    }
+
+    if(step===7) {
+
+        actions.innerHTML=`
+            <label for="tag">To: </label>
+            <input id="tag" maxlength="24"
+            placeholder="${gifts[gift].name}">
+
+            <div>
+                <button id="finishGift">Finish gift →</button>
+            </div>`;
+
+        const input=document.getElementById("tag");
+
+        input.oninput=()=>{
+            document.getElementById("tagPreview").textContent=
+                "To: "+input.value.slice(0,12);
+        };
+
+        document.getElementById("finishGift").onclick=()=>{
+
+            if(!input.value.trim()) {
+
+                document.getElementById("notice").textContent=
+                    "Γράψε πρώτα ένα όνομα.";
+
+                input.focus();
+                return;
+            }
+
+            completed.push({
+                i:gift,
+                paper:paper,
+                ribbon:ribbon,
+                tag:input.value.trim()
+            });
+
+            advance();
+        };
+
+        return;
+    }
+
+    let label="";
+
+    if(step===1)label="Cut paper";
+    if(step===2)label="Fold next side";
+    if(step===3)label="Place tape";
+    if(step===5)label="Place ribbon";
+    if(step===6)label="Tie next end";
+
+    actions.innerHTML=`
+
+        ${step===2
+        ?`<p class="gold">Folded: ${folds.filter(Boolean).length}/4</p>`
+        :""}
+
+        ${step===6
+        ?`<p class="gold">Bow: ${bows.filter(Boolean).length}/2</p>`
+        :""}
+
+        <button class="secondary" id="alternative">${label}</button>
+    `;
+
+    document.getElementById("alternative").onclick=()=>{
+
+        if(step===2) {
+
+            folds[folds.indexOf(false)]=true;
+
+            if(!folds.every(Boolean)) {
+                render();
+                return;
+            }
+        }
+
+        if(step===6) {
+
+            bows[bows.indexOf(false)]=true;
+
+            if(!bows.every(Boolean)) {
+                render();
+                return;
+            }
+        }
+
+        advance();
+    };
+
+    bindGestures();
+}
+
+/* =========================================
+   MOUSE & TOUCH INTERACTIONS
+========================================= */
+
+function pointerPosition(e) {
+
+    const svg=document.getElementById("board");
+    const matrix=svg.getScreenCTM();
+
+    if(matrix) {
+
+        const point=svg.createSVGPoint();
+
+        point.x=e.clientX;
+        point.y=e.clientY;
+
+        const transformed=point.matrixTransform(matrix.inverse());
+
+        return {x:transformed.x,y:transformed.y};
+    }
+
+    const b=svg.getBoundingClientRect();
+    const v=view();
+
+    return {
+        x:v[0]+(e.clientX-b.left)*v[2]/b.width,
+        y:v[1]+(e.clientY-b.top)*v[3]/b.height
+    };
+}
+
+function refreshBoard() {
+
+    const svg=document.getElementById("board");
+
+    if(svg)svg.innerHTML=scene();
+}
+
+function near(x,y,a,b,r) {
+    return Math.hypot(x-a,y-b)<r;
+}
+
+function bindGestures() {
+
+    const svg=document.getElementById("board");
+
+    const {w,h,x,y,cx,cy,mx,my}=geometry();
+
+    const L=x-mx;
+    const R=x+w+mx;
+    const T=y-my;
+    const B=y+h+my;
+
+    const start=L+8;
+    const end=R-8;
+    const Y=B-13;
+
+    svg.onpointerdown=e=>{
+
+        const p=pointerPosition(e);
+        const px=p.x;
+        const py=p.y;
+
+        const d={sx:px,sy:py,x:px,y:py};
+
+        // Select scissors
+        if(step===1&&near(px,py,start+(end-start)*cut,Y,48))
+            d.kind="cut";
+
+        // Select a paper flap
+        if(step===2) {
+
+            let i=-1;
+
+            if(py>=T-8&&py<=y&&px>=x-8&&px<=x+w+8)
+                i=0;
+
+            else if(px>=x+w&&px<=R+12&&py>=y&&py<=y+h)
+                i=1;
+
+            else if(py>=y+h&&py<=B+10&&px>=x-8&&px<=x+w+8)
+                i=2;
+
+            else if(px>=L-12&&px<=x&&py>=y&&py<=y+h)
+                i=3;
+
+            if(i>=0&&!folds[i]) {
+
+                d.kind="fold";
+                d.i=i;
+            }
+        }
+
+        // Select tape
+        if(step===3&&near(px,py,338,447,52))
+            d.kind="tape";
+
+        // Select ribbon
+        if(step===5&&Math.abs(py-450)<40&&Math.abs(px-465)<120)
+            d.kind="ribbon";
+
+        // Select bow end
+        if(step===6) {
+
+            const i=near(px,py,cx-135,cy-25,48)?0
+                :near(px,py,cx+135,cy-25,48)?1:-1;
+
+            if(i>=0&&!bows[i]) {
+                d.kind="bow";
+                d.i=i;
+            }
+        }
+
+        if(!d.kind)return;
+
+        drag=d;
+
+        svg.setPointerCapture(e.pointerId);
+    };
+
+    svg.onpointermove=e=>{
+
+        if(!drag)return;
+
+        const p=pointerPosition(e);
+
+        drag.x=p.x;
+        drag.y=p.y;
+
+        if(step===1&&Math.abs(p.y-Y)<35) {
+
+            cut=Math.max(cut,
+                Math.min(1,Math.max(0,(p.x-start)/(end-start))));
+        }
+
+        refreshBoard();
+    };
+
+    svg.onpointerup=e=>{
+
+        if(!drag)return;
+
+        const p=pointerPosition(e);
+        const d=drag;
+
+        drag=null;
+
+        if(step===1&&cut>.94) {
+            advance();
+            return;
+        }
+
+        if(step===2&&p.x>x-8&&p.x<x+w+8
+            &&p.y>y-8&&p.y<y+h+8
+            &&Math.hypot(p.x-d.sx,p.y-d.sy)>17) {
+
+            folds[d.i]=true;
+
+            if(folds.every(Boolean))
+                advance();
+            else
+                render();
+
+            return;
+        }
+
+        if(step===3&&near(p.x,p.y,cx,cy,43)) {
+            advance();
+            return;
+        }
+
+        if(step===5&&near(p.x,p.y,cx,cy,60)) {
+            advance();
+            return;
+        }
+
+        if(step===6&&near(p.x,p.y,cx,cy,48)) {
+
+            bows[d.i]=true;
+
+            if(bows.every(Boolean))
+                advance();
+            else
+                render();
+
+            return;
+        }
+
+        refreshBoard();
+
+        document.getElementById("notice").textContent=
+            "Δοκίμασε ξανά, λίγο πιο κοντά στον στόχο.";
+    };
+
+    svg.onpointercancel=()=>{
+
+        drag=null;
+        refreshBoard();
+    };
+}
+
+/* =========================================
+   COMPLETION SCREEN
+========================================= */
+
+function finish() {
+
+    step=8;
+
+    app.innerHTML=`
+
+        <div class="eyebrow">MISSION ACCOMPLISHED</div>
+
+        <h1 class="gold">TEST PASSED ✓</h1>
+
+        ${board()}
+
+        <div class="certificate-message">
+
+            <h2>Certified Gift Wrapping Assistant</h2>
+
+            <p>3/3 gifts successfully wrapped</p>
+
+            <p>
+                Η διαδικτυακή εκπαίδευσή σου ολοκληρώθηκε.
+                Η πρακτική εξέταση θα πραγματοποιηθεί το Σαββατοκύριακο,
+                παρουσία της εκπαιδεύτριάς σου.
+            </p>
+
+            <p>
+                <strong>Αμοιβή:</strong>
+                <span class="reward">once again, debatable.</span>
+            </p>
+
+            <p>
+                With love,<br>
+                <strong>Niki ♡</strong>
+            </p>
+        </div>
+
+        <button id="claim">Claim certificate →</button>
+
+        <div id="certificateArea"></div>
+
+        <button class="secondary" id="again">Play again</button>
+    `;
+
+    document.getElementById("claim").onclick=claimCertificate;
+
+    document.getElementById("again").onclick=()=>{
+
+        completed=[];
+        gift=0;
+        paper=0;
+        ribbon=0;
+        cut=0;
+        drag=null;
+        folds=[false,false,false,false];
+        bows=[false,false];
+
+        intro();
+    };
+}
+
+/* =========================================
+   GOLD CERTIFICATE DESIGN
+========================================= */
+
+function certificateMarkup() {
+
+    const date=new Intl.DateTimeFormat("en-GB",{
+        day:"numeric",
+        month:"long",
+        year:"numeric",
+        timeZone:"Europe/Athens"
+    }).format(new Date());
+
+    let border="";
+
+    // Fine ornamental golden borders
+
+    for(let i=0;i<10;i++){
+
+        ["top","bottom","left","right"].forEach(side=>{
+
+            let d="";
+            const horizontal=side==="top"||side==="bottom";
+            const length=horizontal?894:574;
+
+            const offset=side==="top"||side==="left"
+                ?30:horizontal?630:930;
+
+            for(let n=0;n<=length;n+=3){
+
+                const z=Math.sin(n*.118+i*Math.PI/5)*8+
+                    Math.sin(n*.235-i*Math.PI/5)*2;
+
+                const x=horizontal?33+n:offset+z;
+                const y=horizontal?offset+z:43+n;
+
+                d+=(n?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);
+            }
+
+            border+=`<path d="${d}" fill="none"
+            stroke="url(#gold)" stroke-width=".65" opacity=".8"/>`;
+        });
+    }
+
+    // Corner details
+    let corners="";
+
+    [[48,48],[912,48],[48,612],[912,612]].forEach(([x,y])=>{
+
+        for(let i=0;i<20;i++){
+
+            corners+=`<ellipse cx="${x}" cy="${y}"
+                rx="25" ry="9"
+                transform="rotate(${i*9} ${x} ${y})"
+                stroke="#b48b45" stroke-width=".65"
+                opacity=".8" fill="none"/>`;
+        }
+
+        corners+=`<circle cx="${x}" cy="${y}" r="7"
+            fill="url(#gold)"/>`;
+    });
+
+    let seal="";
+
+    for(let i=0;i<32;i++) {
+
+        const a=i*Math.PI/16;
+        const r=i%2===0?47:42;
+
+        seal+=(i?"L":"M")+
+            (480+Math.cos(a)*r).toFixed(2)+" "+
+            (540+Math.sin(a)*r).toFixed(2);
+    }
+
+    seal+="Z";
+
+    return `<svg xmlns="http://www.w3.org/2000/svg"
+        width="960" height="660" viewBox="0 0 960 660"
+        font-family="Century Gothic, AppleGothic, Futura, sans-serif">
+
+        <defs>
+
+            <linearGradient id="gold">
+                <stop stop-color="#805c25"/>
+                <stop offset=".24" stop-color="#e0bf79"/>
+                <stop offset=".48" stop-color="#aa7935"/>
+                <stop offset=".72" stop-color="#f0d99d"/>
+                <stop offset="1" stop-color="#90652e"/>
+            </linearGradient>
+
+            <radialGradient id="ivory">
+                <stop stop-color="#fffdf5"/>
+                <stop offset="1" stop-color="#f1e5c7"/>
+            </radialGradient>
+
+            <pattern id="mesh" width="44" height="44"
+                patternUnits="userSpaceOnUse">
+
+                <path d="M22 0Q44 22 22 44Q0 22 22 0Z
+                M0 22Q22 0 44 22Q22 44 0 22Z
+                M0 0L44 44M44 0L0 44"
+                fill="none" stroke="#ba9b5b"
+                stroke-width=".55" opacity=".16"/>
+            </pattern>
+
+        </defs>
+
+        <rect width="960" height="660" fill="url(#ivory)"/>
+
+        <rect x="13" y="13" width="934" height="634"
+        fill="none" stroke="#ae843e" stroke-width="1"/>
+
+        <rect x="20" y="20" width="920" height="620"
+        fill="url(#mesh)" stroke="#ae843e"/>
+
+        ${border}
+        ${corners}
+
+        <rect x="53" y="53" width="854" height="554"
+        fill="none" stroke="#c5a15e"/>
+
+        <g text-anchor="middle" fill="#463124">
+
+            <text x="480" y="130" font-size="43"
+                font-weight="700" fill="#5c402b">
+                Certificate of Completion
+            </text>
+
+            <path d="M206 149H433M527 149H754"
+            stroke="#b48b45"/>
+
+            <path d="M480 141L489 149L480 157L471 149Z"
+            fill="#b48b45"/>
+
+            <text x="480" y="183" font-size="15"
+                letter-spacing="3.5" fill="#886432">
+                CHRISTMAS EDITION
+            </text>
+
+            <text x="480" y="226" font-size="23">
+                This certifies that
+            </text>
+
+            <text x="480" y="302" font-size="69"
+                font-weight="700" fill="#805621">
+                Korn
+            </text>
+
+            <path d="M237 321H723" stroke="#b38b47"/>
+
+            <text x="480" y="360" font-size="21">
+                has successfully completed
+            </text>
+
+            <text x="480" y="399" font-size="29" font-weight="700">
+                Korn’s Gift Wrapping Test
+            </text>
+
+            <text x="480" y="431" font-size="17">
+                and is awarded the title of
+            </text>
+
+            <text x="480" y="465" font-size="24"
+                font-weight="700" fill="#805621">
+                Certified Gift Wrapping Assistant
+            </text>
+
+            <text x="242" y="542" font-size="25"
+                font-style="italic" font-weight="700">
+                Niki ♡
+            </text>
+
+            <path d="M145 554H339" stroke="#b38b47"/>
+
+            <text x="242" y="578" font-size="15" fill="#886432">
+                Given by Niki
+            </text>
+
+            <text x="718" y="542" font-size="20"
+                font-weight="700">${escapeText(date)}</text>
+
+            <path d="M621 554H815" stroke="#b38b47"/>
+
+            <text x="718" y="578" font-size="15" fill="#886432">
+                Date of completion
+            </text>
+        </g>
+
+        <!-- Gold certificate seal -->
+
+        <path d="M458 552L445 598L466 589L479 603L481 559
+        M502 552L515 598L494 589L481 603L479 559"
+        fill="#9d4049" stroke="#6b2934"/>
+
+        <path d="${seal}" fill="url(#gold)" stroke="#997234"/>
+
+        <circle cx="480" cy="540" r="37"
+        fill="none" stroke="#89622b"/>
+
+        <circle cx="480" cy="540" r="32"
+        fill="#e4c57e" stroke="#fff0b5"/>
+
+        <path d="M464 540L475 550L496 526"
+        stroke="#765321" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"
+        fill="none"/>
+
+        <text x="480" y="562" font-size="8"
+        text-anchor="middle" fill="#644616">
+            CERTIFIED
+        </text>
+    </svg>`;
+}
+
+/* =========================================
+   CLAIM & SAVE CERTIFICATE AS PNG OR JPEG
+========================================= */
+
+function claimCertificate() {
+
+    const claim=document.getElementById("claim");
+
+    claim.disabled=true;
+    claim.textContent="Certificate issued ✓";
+
+    const certificate=certificateMarkup();
+
+    const area=document.getElementById("certificateArea");
+
+    area.innerHTML=`
+        <div id="certificatePaper">${certificate}</div>
+
+        <p id="saveStatus">Preparing certificate image…</p>
+
+        <div id="saveActions" style="display:none">
+
+            <a class="download" id="savePNG"
+            download="Korn-Certificate.png">
+                Save as PNG
+            </a>
+
+            <a class="download" id="saveJPG"
+            download="Korn-Certificate.jpg">
+                Save as JPEG
+            </a>
+        </div>
+    `;
+
+    const image=new Image();
+
+    image.onload=()=>{
+
+        try {
+
+            const canvas=document.createElement("canvas");
+
+            canvas.width=1920;
+            canvas.height=1320;
+
+            const ctx=canvas.getContext("2d");
+
+            ctx.fillStyle="#fcf7e8";
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+
+            ctx.drawImage(image,0,0,1920,1320);
+
+            const png=canvas.toDataURL("image/png");
+            const jpeg=canvas.toDataURL("image/jpeg",.96);
+
+            document.getElementById("savePNG").href=png;
+            document.getElementById("saveJPG").href=jpeg;
+
+            const preview=document.createElement("img");
+
+            preview.src=png;
+            preview.alt="Certificate of Completion awarded to Korn";
+
+            document.getElementById("certificatePaper")
+                .replaceChildren(preview);
+
+            document.getElementById("saveActions").style.display="block";
+
+            document.getElementById("saveStatus").textContent=
+                "1920 × 1320 px · High resolution";
+
+        } catch(error) {
+
+            document.getElementById("saveStatus").textContent=
+                "Η αποθήκευση δεν υποστηρίζεται στη συγκεκριμένη συσκευή.";
+        }
+    };
+
+    image.onerror=()=>{
+
+        document.getElementById("saveStatus").textContent=
+            "Δεν ήταν δυνατή η δημιουργία της εικόνας.";
+    };
+
+    image.src="data:image/svg+xml;charset=utf-8,"
+        +encodeURIComponent(certificate);
+}
+
+/* =========================================
+   INITIALIZE THE GAME
+========================================= */
+
+intro();
+
+</script>
+
+</body>
+</html>
